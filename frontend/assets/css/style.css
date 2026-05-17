@@ -794,3 +794,35 @@ a.link:hover { color: var(--primary-dark); text-decoration: underline; }
     font-weight: 600;
     flex-shrink: 0;
 }
+
+/* Lock workflow banner */
+.lock-banner {
+    background: linear-gradient(90deg,#0ea5e9 0%, #2563eb 100%);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.lock-banner .status {
+    font-weight: 700;
+    padding: 4px 8px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 5px;
+}
+
+/* Locked badge */
+.badge-locked {
+    background:#111827;
+    color:#fef3c7;
+}
+
+/* Shared goal row highlight */
+.shared-goal-row {
+    background: linear-gradient(90deg, rgba(99,102,241,0.06), rgba(56,189,248,0.03));
+}
+
+/* compact status subtitle */
+.status-subtle { font-size:13px; color:var(--text-secondary); }

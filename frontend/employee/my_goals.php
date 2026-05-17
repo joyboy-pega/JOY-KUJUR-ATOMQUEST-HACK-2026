@@ -51,6 +51,17 @@ $canSubmit = $sheet && in_array($sheet['status'], ['draft', 'rework']) && !empty
     <button onclick="submitSheet()" class="btn btn-primary btn-sm">Submit for Approval</button>
     <?php endif; ?>
 </div>
+
+<?php // Lock workflow banner based on sheet status ?>
+<?php if ($sheet['status'] === 'locked'): ?>
+    <div class="lock-banner"><span class="status">LOCKED</span><div class="status-subtle">This goal sheet is locked and read-only. Contact admin to re-open.</div></div>
+<?php elseif ($sheet['status'] === 'submitted'): ?>
+    <div class="lock-banner" style="background:linear-gradient(90deg,#fb923c,#f97316)"><span class="status">SUBMITTED</span><div class="status-subtle">Submitted and awaiting approval.</div></div>
+<?php elseif ($sheet['status'] === 'approved'): ?>
+    <div class="lock-banner" style="background:linear-gradient(90deg,#10b981,#059669)"><span class="status">APPROVED</span><div class="status-subtle">Approved — manager can lock this sheet.</div></div>
+<?php elseif ($sheet['status'] === 'rework'): ?>
+    <div class="lock-banner" style="background:linear-gradient(90deg,#ef4444,#b91c1c)"><span class="status">REWORK</span><div class="status-subtle">Please update as requested and resubmit.</div></div>
+<?php endif; ?>
 <?php endif; ?>
 
 <!-- Goals Form -->
@@ -81,19 +92,20 @@ $canSubmit = $sheet && in_array($sheet['status'], ['draft', 'rework']) && !empty
             </div>
             <?php endif; ?>
             <?php foreach ($goals as $index => $goal): ?>
-            <div class="goal-row bg-gray-50 rounded-lg p-4 mb-3 border border-gray-200" data-id="<?= $goal['id'] ?>">
+            <?php $isShared = !empty($goal['is_shared']); ?>
+            <div class="goal-row <?= $isShared ? 'shared-goal-row' : '' ?> bg-gray-50 rounded-lg p-4 mb-3 border border-gray-200" data-id="<?= $goal['id'] ?>" data-shared="<?= $isShared ? '1' : '0' ?>">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Thrust Area</label>
-                        <input type="text" value="<?= escape($goal['thrust_area']) ?>" data-field="thrust_area" <?= !$canEdit ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= $canEdit ? '' : 'bg-gray-100' ?>">
+                        <input type="text" value="<?= escape($goal['thrust_area']) ?>" data-field="thrust_area" <?= (!$canEdit || $isShared) ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= ($canEdit && !$isShared) ? '' : 'bg-gray-100' ?>">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Goal Title</label>
-                        <input type="text" value="<?= escape($goal['title']) ?>" data-field="title" <?= !$canEdit ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= $canEdit ? '' : 'bg-gray-100' ?>">
+                        <input type="text" value="<?= escape($goal['title']) ?>" data-field="title" <?= (!$canEdit || $isShared) ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= ($canEdit && !$isShared) ? '' : 'bg-gray-100' ?>">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Unit of Measurement</label>
-                        <select data-field="uom" <?= !$canEdit ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= $canEdit ? '' : 'bg-gray-100' ?>">
+                        <select data-field="uom" <?= (!$canEdit || $isShared) ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= ($canEdit && !$isShared) ? '' : 'bg-gray-100' ?>">
                             <?php foreach ($UOM_LABELS as $key => $label): ?>
                             <option value="<?= $key ?>" <?= $goal['uom'] === $key ? 'selected' : '' ?>><?= $label ?></option>
                             <?php endforeach; ?>
@@ -101,15 +113,16 @@ $canSubmit = $sheet && in_array($sheet['status'], ['draft', 'rework']) && !empty
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-xs font-medium text-gray-500 mb-1">Description</label>
-                        <input type="text" value="<?= escape($goal['description'] ?? '') ?>" data-field="description" <?= !$canEdit ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= $canEdit ? '' : 'bg-gray-100' ?>">
+                        <input type="text" value="<?= escape($goal['description'] ?? '') ?>" data-field="description" <?= (!$canEdit || $isShared) ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= ($canEdit && !$isShared) ? '' : 'bg-gray-100' ?>">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Planned Target</label>
-                        <input type="text" value="<?= escape($goal['planned_target']) ?>" data-field="planned_target" <?= !$canEdit ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= $canEdit ? '' : 'bg-gray-100' ?>">
+                        <input type="text" value="<?= escape($goal['planned_target']) ?>" data-field="planned_target" <?= (!$canEdit || $isShared) ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= ($canEdit && !$isShared) ? '' : 'bg-gray-100' ?>">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Weightage (%)</label>
-                        <input type="number" value="<?= $goal['weightage'] ?>" data-field="weightage" min="10" max="100" <?= !$canEdit ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= $canEdit ? '' : 'bg-gray-100' ?>">
+                        <input type="number" value="<?= $goal['weightage'] ?>" data-field="weightage" min="10" max="100" <?= (!$canEdit && !$isShared) ? 'disabled' : '' ?> class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm <?= ($canEdit || $isShared) ? '' : 'bg-gray-100' ?>">
+                        <?php if ($isShared): ?><div class="text-xs text-muted mt-1">Shared goal — you may only edit weight.</div><?php endif; ?>
                     </div>
                     <div class="flex items-end">
                         <?php if ($canEdit): ?>

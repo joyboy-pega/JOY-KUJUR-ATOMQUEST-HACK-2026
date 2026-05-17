@@ -313,15 +313,15 @@ $unauthorized = isset($_GET['unauthorized']);
         <div class="quick-login">
             <div class="quick-login-title">Quick Login (Demo)</div>
             <div class="quick-login-grid">
-                <button type="button" class="quick-btn" onclick="quickLogin('admin@company.com', 'admin123')">
+                <button type="button" class="quick-btn" onclick="quickLogin('admin@atomberg.local', 'admin123')">
                     <span class="role-icon">🛡️</span>
                     Admin
                 </button>
-                <button type="button" class="quick-btn" onclick="quickLogin('manager@company.com', 'manager123')">
+                <button type="button" class="quick-btn" onclick="quickLogin('rohan@atomberg.local', 'manager123')">
                     <span class="role-icon">👥</span>
                     Manager
                 </button>
-                <button type="button" class="quick-btn" onclick="quickLogin('employee@company.com', 'employee123')">
+                <button type="button" class="quick-btn" onclick="quickLogin('sneha@atomberg.local', 'employee123')">
                     <span class="role-icon">💼</span>
                     Employee
                 </button>
